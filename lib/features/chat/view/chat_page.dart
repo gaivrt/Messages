@@ -78,18 +78,6 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.music_note),
-            tooltip: 'Test RX Sound',
-            onPressed: () =>
-                getIt<AudioService>().playSfx('sounds/message_received.mp3'),
-          ),
-          IconButton(
-            icon: const Icon(Icons.output),
-            tooltip: 'Test TX Sound',
-            onPressed: () =>
-                getIt<AudioService>().playSfx('sounds/message_sent.mp3'),
-          ),
-          IconButton(
             icon: const Icon(Icons.camera_alt),
             onPressed: () => Navigator.push(
               context,

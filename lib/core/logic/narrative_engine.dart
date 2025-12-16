@@ -140,6 +140,21 @@ class NarrativeEngine {
             final momentId = match.group(1)!;
             await _unlockMoment(momentId);
           }
+        } else if (action.startsWith("play_bgm")) {
+          // New BGM Command: play_bgm('music_file.mp3')
+          final regex = RegExp(r"play_bgm\('(.+)'\)");
+          final match = regex.firstMatch(action);
+          if (match != null) {
+            final bgmFile = match.group(1)!;
+            // Assume assets/sounds/ prefix or just file? Let's strictly assume relative to assets/sounds/ for now
+            // or pass full path. Let's append 'sounds/' for convenience if not present.
+            final path = bgmFile.startsWith('sounds/')
+                ? bgmFile
+                : 'sounds/$bgmFile';
+            await _audioService.playBgm(path);
+          }
+        } else if (action == "stop_bgm") {
+          await _audioService.stopBgm();
         } else {
           _evaluator.evaluateAction(action, variables);
           stateChanged = true;
