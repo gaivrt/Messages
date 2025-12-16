@@ -63,7 +63,7 @@
         },
         "node_wait_test": {
             "wait": {
-                "durationSeconds": 5,
+                "durationSeconds": 10,
                 "notificationText": "Green is back online."
             },
             "nextNodeId": "node_green_return"

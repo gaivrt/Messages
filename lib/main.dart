@@ -9,7 +9,6 @@ void main() async {
   setupServiceLocator();
   final notificationService = getIt<NotificationService>();
   await notificationService.init();
-  await notificationService.requestPermissions();
   runApp(const MyApp());
 }
 

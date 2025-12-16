@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../feed/view/feed_page.dart';
 import '../../../../core/di/service_locator.dart';
+import '../../../../core/services/notification_service.dart';
 import '../bloc/chat_cubit.dart';
 import '../bloc/chat_state.dart';
 import '../../../../core/domain/model/message.dart';
@@ -34,6 +35,8 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Request permissions via UI
+    getIt<NotificationService>().requestPermissions();
     // Check on launch too
     Future.microtask(() => context.read<ChatCubit>().checkWaitStatus());
   }
@@ -55,11 +58,13 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
     if (_scrollController.hasClients) {
       // Small delay to allow list to render
       Future.delayed(const Duration(milliseconds: 100), () {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
+        if (_scrollController.hasClients) {
+          _scrollController.animateTo(
+            _scrollController.position.maxScrollExtent,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOut,
+          );
+        }
       });
     }
   }
