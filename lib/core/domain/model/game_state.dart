@@ -20,4 +20,7 @@ class GameState {
 
   // Inventory or other lists
   List<String> inventoryIds = [];
+
+  // Slice 4: Time & Immersion
+  DateTime? waitResumeTime;
 }

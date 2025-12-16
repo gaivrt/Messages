@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'core/di/service_locator.dart';
+import 'core/services/notification_service.dart';
 import 'features/chat/view/chat_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   setupServiceLocator();
+  final notificationService = getIt<NotificationService>();
+  await notificationService.init();
+  await notificationService.requestPermissions();
   runApp(const MyApp());
 }
 

@@ -41,6 +41,11 @@ const GameStateSchema = CollectionSchema(
       id: 4,
       name: r'variablesJson',
       type: IsarType.string,
+    ),
+    r'waitResumeTime': PropertySchema(
+      id: 5,
+      name: r'waitResumeTime',
+      type: IsarType.dateTime,
     )
   },
   estimateSize: _gameStateEstimateSize,
@@ -93,6 +98,7 @@ void _gameStateSerialize(
   writer.writeDateTime(offsets[2], object.lastActiveTime);
   writer.writeStringList(offsets[3], object.unlockedMomentIds);
   writer.writeString(offsets[4], object.variablesJson);
+  writer.writeDateTime(offsets[5], object.waitResumeTime);
 }
 
 GameState _gameStateDeserialize(
@@ -108,6 +114,7 @@ GameState _gameStateDeserialize(
   object.lastActiveTime = reader.readDateTime(offsets[2]);
   object.unlockedMomentIds = reader.readStringList(offsets[3]) ?? [];
   object.variablesJson = reader.readString(offsets[4]);
+  object.waitResumeTime = reader.readDateTimeOrNull(offsets[5]);
   return object;
 }
 
@@ -128,6 +135,8 @@ P _gameStateDeserializeProp<P>(
       return (reader.readStringList(offset) ?? []) as P;
     case 4:
       return (reader.readString(offset)) as P;
+    case 5:
+      return (reader.readDateTimeOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -1056,6 +1065,80 @@ extension GameStateQueryFilter
       ));
     });
   }
+
+  QueryBuilder<GameState, GameState, QAfterFilterCondition>
+      waitResumeTimeIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'waitResumeTime',
+      ));
+    });
+  }
+
+  QueryBuilder<GameState, GameState, QAfterFilterCondition>
+      waitResumeTimeIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'waitResumeTime',
+      ));
+    });
+  }
+
+  QueryBuilder<GameState, GameState, QAfterFilterCondition>
+      waitResumeTimeEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'waitResumeTime',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<GameState, GameState, QAfterFilterCondition>
+      waitResumeTimeGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'waitResumeTime',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<GameState, GameState, QAfterFilterCondition>
+      waitResumeTimeLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'waitResumeTime',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<GameState, GameState, QAfterFilterCondition>
+      waitResumeTimeBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'waitResumeTime',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
 }
 
 extension GameStateQueryObject
@@ -1099,6 +1182,18 @@ extension GameStateQuerySortBy on QueryBuilder<GameState, GameState, QSortBy> {
   QueryBuilder<GameState, GameState, QAfterSortBy> sortByVariablesJsonDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'variablesJson', Sort.desc);
+    });
+  }
+
+  QueryBuilder<GameState, GameState, QAfterSortBy> sortByWaitResumeTime() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'waitResumeTime', Sort.asc);
+    });
+  }
+
+  QueryBuilder<GameState, GameState, QAfterSortBy> sortByWaitResumeTimeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'waitResumeTime', Sort.desc);
     });
   }
 }
@@ -1153,6 +1248,18 @@ extension GameStateQuerySortThenBy
       return query.addSortBy(r'variablesJson', Sort.desc);
     });
   }
+
+  QueryBuilder<GameState, GameState, QAfterSortBy> thenByWaitResumeTime() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'waitResumeTime', Sort.asc);
+    });
+  }
+
+  QueryBuilder<GameState, GameState, QAfterSortBy> thenByWaitResumeTimeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'waitResumeTime', Sort.desc);
+    });
+  }
 }
 
 extension GameStateQueryWhereDistinct
@@ -1188,6 +1295,12 @@ extension GameStateQueryWhereDistinct
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'variablesJson',
           caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<GameState, GameState, QDistinct> distinctByWaitResumeTime() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'waitResumeTime');
     });
   }
 }
@@ -1230,6 +1343,13 @@ extension GameStateQueryProperty
   QueryBuilder<GameState, String, QQueryOperations> variablesJsonProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'variablesJson');
+    });
+  }
+
+  QueryBuilder<GameState, DateTime?, QQueryOperations>
+      waitResumeTimeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'waitResumeTime');
     });
   }
 }

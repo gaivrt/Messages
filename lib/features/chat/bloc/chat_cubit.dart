@@ -17,11 +17,15 @@ class ChatCubit extends Cubit<ChatState> {
     _engine.initialize(); // Start game logic
   }
 
-  Future<void> makeChoice(int index) async {
-    await _engine.makeChoice(index);
+  Future<void> makeChoice(int choiceIndex) async {
+    await _engine.makeChoice(choiceIndex);
   }
 
-  Future<void> resetGame() async {
+  Future<void> checkWaitStatus() async {
+    await _engine.checkWaitStatus();
+  }
+
+  void resetGame() async {
     await _engine.resetGame();
     // Re-subscribe or refresh state if needed, but repository stream should handle it
   }
@@ -56,6 +60,7 @@ class ChatCubit extends Cubit<ChatState> {
   // Cache for combiner
   List<Message> _currentMessages = [];
   ScriptNode? _currentNode;
+  Timer? _waitTimer;
 
   Future<void> _updateState({
     List<Message>? messages,
@@ -65,16 +70,49 @@ class ChatCubit extends Cubit<ChatState> {
 
     // If GameState changed, fetch Node
     if (gameState != null) {
-      // Access ScriptRepo via Engine or global?
-      // Let's assume we can add a getter to Engine or just import GetIt
-      // _engine doesn't expose repo.
-      // Let's add `getCurrentNode()` to NarrativeEngine?
       _currentNode = _engine.getNode(gameState.currentScriptNodeId);
+
+      // Handle Wait Logic (Periodic Check)
+      _waitTimer?.cancel();
+      if (gameState.waitResumeTime != null) {
+        print("DEBUG: Wait detected. Starting periodic check.");
+
+        // Check immediately first
+        final initialRemaining = gameState.waitResumeTime!.difference(
+          DateTime.now(),
+        );
+        if (initialRemaining.isNegative) {
+          print("DEBUG: Already done. Checking.");
+          checkWaitStatus();
+        } else {
+          _waitTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+            final remaining = gameState.waitResumeTime!.difference(
+              DateTime.now(),
+            );
+            print("DEBUG: Tick. Remaining: ${remaining.inSeconds}s");
+            if (remaining.isNegative) {
+              print("DEBUG: Time up! Checking wait status.");
+              timer.cancel();
+              checkWaitStatus();
+            }
+          });
+        }
+      }
     } else if (messages != null && _currentNode == null) {
       // Initial load might miss gameState if separate stream
       final state = await _repository.getGameState();
       if (state != null) {
         _currentNode = _engine.getNode(state.currentScriptNodeId);
+
+        // Initial check for wait
+        if (state.waitResumeTime != null) {
+          final remaining = state.waitResumeTime!.difference(DateTime.now());
+          if (remaining.isNegative) {
+            checkWaitStatus();
+          } else {
+            Timer(remaining, () => checkWaitStatus());
+          }
+        }
       }
     }
 
@@ -107,6 +145,7 @@ class ChatCubit extends Cubit<ChatState> {
   @override
   Future<void> close() {
     _messageSubscription?.cancel();
+    _waitTimer?.cancel();
     return super.close();
   }
 }

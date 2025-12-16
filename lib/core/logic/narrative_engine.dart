@@ -5,14 +5,21 @@ import '../domain/repository/i_chat_repository.dart';
 import '../data/script_repository.dart';
 import '../domain/model/game_state.dart';
 import '../domain/model/feed_post.dart';
+import '../services/notification_service.dart';
 import 'expression_evaluator.dart';
 
 class NarrativeEngine {
   final IChatRepository _repository;
   final ScriptRepository _scriptRepository;
   final ExpressionEvaluator _evaluator;
+  final NotificationService _notificationService;
 
-  NarrativeEngine(this._repository, this._scriptRepository, this._evaluator);
+  NarrativeEngine(
+    this._repository,
+    this._scriptRepository,
+    this._evaluator,
+    this._notificationService,
+  );
 
   ScriptNode? getNode(String id) => _scriptRepository.getNode(id);
 
@@ -71,7 +78,32 @@ class NarrativeEngine {
       }
     }
 
-    // Create Message from Node text
+    // Check for Wait
+    if (node.wait != null && node.wait!.durationSeconds != null) {
+      final duration = Duration(seconds: node.wait!.durationSeconds!);
+      final resumeTime = DateTime.now().add(duration);
+
+      // Save Resume Time
+      if (currentState != null) {
+        currentState.waitResumeTime = resumeTime;
+        await _repository.saveGameState(currentState);
+      }
+
+      // Schedule Notification if provided
+      if (node.wait!.notificationText != null) {
+        await _notificationService.scheduleNotification(
+          id: 100, // ID for story updates
+          title: node.speakerId ?? "New Message",
+          body: node.wait!.notificationText!,
+          delay: duration,
+        );
+      }
+
+      // STOP Processing (Wait started)
+      return;
+    }
+
+    // Create Message from Node text (if not a pure wait node)
     if (node.text != null) {
       final msg = Message()
         ..uuid = DateTime.now().toIso8601String()
@@ -162,6 +194,34 @@ class NarrativeEngine {
     // Move to Next Node
     if (selectedChoice.nextNodeId != null) {
       await _processNode(selectedChoice.nextNodeId!);
+    }
+  }
+
+  Future<void> checkWaitStatus() async {
+    final state = await _repository.getGameState();
+    if (state == null || state.waitResumeTime == null) {
+      print("DEBUG: checkWaitStatus aborted (no state or no wait time)");
+      return;
+    }
+
+    print(
+      "DEBUG: Checking wait. Target: ${state.waitResumeTime}, Now: ${DateTime.now()}",
+    );
+    if (DateTime.now().isAfter(state.waitResumeTime!)) {
+      print("DEBUG: Wait FINISHED. Resuming story.");
+      // Wait finished!
+      // Clear wait time
+      state.waitResumeTime = null;
+      await _repository.saveGameState(state);
+
+      // Process NEXT node (how to find it? we need current node)
+      final currentNode = _scriptRepository.getNode(state.currentScriptNodeId);
+      if (currentNode != null && currentNode.nextNodeId != null) {
+        // Proceed!
+        await _processNode(currentNode.nextNodeId!);
+      }
+    } else {
+      print("DEBUG: Still waiting...");
     }
   }
 

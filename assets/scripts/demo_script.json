@@ -57,7 +57,19 @@
             "nextNodeId": "end"
         },
         "node_blind": {
-            "text": "You have to squint. Or maybe allow yourself to imagine it. Nevermind.",
+            "text": "You have to squint. Or maybe allow yourself to imagine it. Nevermind... I need a moment.",
+            "speakerId": "Green",
+            "nextNodeId": "node_wait_test"
+        },
+        "node_wait_test": {
+            "wait": {
+                "durationSeconds": 5,
+                "notificationText": "Green is back online."
+            },
+            "nextNodeId": "node_green_return"
+        },
+        "node_green_return": {
+            "text": "Okay, the fire trucks are here. Loud.",
             "speakerId": "Green",
             "nextNodeId": "end"
         },
