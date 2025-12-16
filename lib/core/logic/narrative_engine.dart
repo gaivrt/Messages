@@ -1,0 +1,185 @@
+import 'dart:convert';
+import '../domain/model/message.dart';
+import '../domain/model/script_node.dart';
+import '../domain/repository/i_chat_repository.dart';
+import '../data/script_repository.dart';
+import '../domain/model/game_state.dart';
+import '../domain/model/feed_post.dart';
+import 'expression_evaluator.dart';
+
+class NarrativeEngine {
+  final IChatRepository _repository;
+  final ScriptRepository _scriptRepository;
+  final ExpressionEvaluator _evaluator;
+
+  NarrativeEngine(this._repository, this._scriptRepository, this._evaluator);
+
+  ScriptNode? getNode(String id) => _scriptRepository.getNode(id);
+
+  Future<void> initialize() async {
+    await _scriptRepository.loadScripts();
+
+    // Check if game started
+    GameState? state = await _repository.getGameState();
+    if (state == null) {
+      await startNewGame();
+    }
+  }
+
+  Future<void> resetGame() async {
+    await _repository.clearAllData();
+    await startNewGame();
+  }
+
+  Future<void> startNewGame() async {
+    // Initialize State
+    final state = GameState()
+      ..id =
+          1 // Force Singleton ID
+      ..currentScriptNodeId = 'start'
+      ..lastActiveTime = DateTime.now();
+    await _repository.saveGameState(state);
+
+    // Process Start Node
+    await _processNode('start');
+  }
+
+  Future<void> _processNode(String nodeId) async {
+    final node = _scriptRepository.getNode(nodeId);
+    if (node == null) return; // Error
+
+    // 1. Update State IMMEDIATELY (so if we crash or stop, we are here)
+    // Fetch fresh state to avoid stale overwrites
+    var currentState = await _repository.getGameState();
+    if (currentState != null) {
+      currentState.currentScriptNodeId = nodeId;
+      await _repository.saveGameState(currentState);
+    }
+
+    // Check Condition
+    Map<String, dynamic> variables = {};
+    if (currentState != null) {
+      variables = jsonDecode(currentState.variablesJson);
+    }
+
+    if (node.condition != null) {
+      if (!_evaluator.evaluateCondition(node.condition!, variables)) {
+        if (node.nextNodeId != null) {
+          await _processNode(node.nextNodeId!);
+        }
+        return;
+      }
+    }
+
+    // Create Message from Node text
+    if (node.text != null) {
+      final msg = Message()
+        ..uuid = DateTime.now().toIso8601String()
+        ..content = node.text!
+        ..speakerId = node.speakerId ?? 'system'
+        ..timestamp = DateTime.now()
+        ..type = MessageType.text;
+
+      await _repository.saveMessage(msg);
+    }
+
+    // Process Actions
+    bool stateChanged = false;
+    if (node.actions != null) {
+      for (final action in node.actions!) {
+        if (action.startsWith("unlock_moment")) {
+          final regex = RegExp(r"unlock_moment\('(.+)'\)");
+          final match = regex.firstMatch(action);
+          if (match != null) {
+            final momentId = match.group(1)!;
+            await _unlockMoment(momentId);
+          }
+        } else {
+          _evaluator.evaluateAction(action, variables);
+          stateChanged = true;
+        }
+      }
+    }
+
+    // Save updated variables if changed
+    if (stateChanged) {
+      // Fetch fresh state again just in case? Or assume linear execution.
+      // Safe to use local 'currentState' reference if we sure no concurrent writes.
+      currentState = await _repository.getGameState();
+      if (currentState != null) {
+        currentState.variablesJson = jsonEncode(variables);
+        await _repository.saveGameState(currentState);
+      }
+    }
+
+    // If node has direct 'next' (linear flow), process it immediately?
+    if (node.choices == null && node.nextNodeId != null) {
+      await Future.delayed(const Duration(seconds: 1));
+      await _processNode(node.nextNodeId!);
+    } else if (node.choices != null) {
+      // It's a choice node! We don't auto-proceed.
+      // We stop here. The state is already updated to this node.
+    }
+  }
+
+  Future<void> makeChoice(int choiceIndex) async {
+    final state = await _repository.getGameState();
+    if (state == null) return;
+
+    final node = _scriptRepository.getNode(state.currentScriptNodeId);
+    if (node == null || node.choices == null) return;
+
+    // Validate choice index
+    // Note: We might want to re-filter based on conditions to ensure security/validity,
+    // but trusting UI index is acceptable for single player offline.
+    if (choiceIndex < 0 || choiceIndex >= node.choices!.length) return;
+
+    final selectedChoice = node.choices![choiceIndex];
+
+    // Load variables for action processing
+    Map<String, dynamic> variables = {};
+    if (state.variablesJson.isNotEmpty) {
+      // optimize check
+      variables = jsonDecode(state.variablesJson);
+    }
+
+    // Process Actions (if any - though ScriptChoice logic usually just links)
+    // If choice has actions, we handle them here?
+    // script_node.dart says: ScriptChoice { text, nextNodeId, actions?, condition? }
+    // Let's assume generic "actions" list for future proofing if added.
+    // Current definition only has text/next/condition.
+
+    // Create Message from Choice Text (Player speech)
+    final msg = Message()
+      ..uuid = DateTime.now().toIso8601String()
+      ..content = selectedChoice.text ?? "..."
+      ..speakerId = 'player'
+      ..timestamp = DateTime.now()
+      ..type = MessageType.text;
+
+    await _repository.saveMessage(msg);
+
+    // Move to Next Node
+    if (selectedChoice.nextNodeId != null) {
+      await _processNode(selectedChoice.nextNodeId!);
+    }
+  }
+
+  Future<void> _unlockMoment(String momentId) async {
+    final data = _scriptRepository.getFeedPostData(momentId);
+    if (data == null) return;
+
+    // Check if already unlocked (optimization) - skipped for now
+
+    final post = FeedPost()
+      ..uuid = momentId
+      ..authorId = data['authorId']
+      ..content = data['content']
+      ..images = List<String>.from(data['images'] ?? [])
+      ..timestamp = DateTime.now().add(
+        Duration(seconds: data['timestampOffsetSeconds'] ?? 0),
+      );
+
+    await _repository.saveFeedPost(post);
+  }
+}

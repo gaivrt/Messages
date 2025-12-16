@@ -1,0 +1,78 @@
+{
+    "script_id": "demo_midori_v1",
+    "nodes": {
+        "start": {
+            "text": "Hey. You awake?",
+            "speakerId": "Green",
+            "nextNodeId": "choice_awake",
+            "actions": []
+        },
+        "choice_awake": {
+            "type": "choice",
+            "choices": [
+                {
+                    "text": "Who is this?",
+                    "nextNodeId": "node_who"
+                },
+                {
+                    "text": "Yeah... sort of. Why?",
+                    "nextNodeId": "node_why"
+                }
+            ]
+        },
+        "node_who": {
+            "text": "Just a ghost. Or maybe the girl next door correctly guessing your number. Does it matter?",
+            "speakerId": "Green",
+            "nextNodeId": "choice_matter"
+        },
+        "node_why": {
+            "text": "Look out your window. The fire in the district... it's beautiful from up here. Like a dying star.",
+            "speakerId": "Green",
+            "nextNodeId": "choice_matter",
+            "actions": [
+                "trust += 1"
+            ]
+        },
+        "choice_matter": {
+            "type": "choice",
+            "choices": [
+                {
+                    "text": "You're crazy.",
+                    "nextNodeId": "node_crazy"
+                },
+                {
+                    "text": "I don't see any fire.",
+                    "nextNodeId": "node_blind"
+                },
+                {
+                    "text": "Where are you?",
+                    "nextNodeId": "node_roof",
+                    "condition": "trust >= 1"
+                }
+            ]
+        },
+        "node_crazy": {
+            "text": "Maybe. But I'm the one with the cold beer. Enjoy your sleep.",
+            "speakerId": "Green",
+            "nextNodeId": "end"
+        },
+        "node_blind": {
+            "text": "You have to squint. Or maybe allow yourself to imagine it. Nevermind.",
+            "speakerId": "Green",
+            "nextNodeId": "end"
+        },
+        "node_roof": {
+            "text": "I'm on the roof. Come up. Bring strawberries if you have them.",
+            "speakerId": "Green",
+            "nextNodeId": "end",
+            "actions": [
+                "unlock_moment('moment_roof')"
+            ]
+        },
+        "end": {
+            "text": "[Green went offline]",
+            "type": "system",
+            "nextNodeId": null
+        }
+    }
+}
