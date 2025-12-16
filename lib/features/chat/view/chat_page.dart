@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../feed/view/feed_page.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/services/notification_service.dart';
+import '../../../../core/services/audio_service.dart';
 import '../bloc/chat_cubit.dart';
 import '../bloc/chat_state.dart';
 import '../../../../core/domain/model/message.dart';
@@ -76,6 +77,18 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
         title: const Text('Echo'),
         elevation: 0,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.music_note),
+            tooltip: 'Test RX Sound',
+            onPressed: () =>
+                getIt<AudioService>().playSfx('sounds/message_received.mp3'),
+          ),
+          IconButton(
+            icon: const Icon(Icons.output),
+            tooltip: 'Test TX Sound',
+            onPressed: () =>
+                getIt<AudioService>().playSfx('sounds/message_sent.mp3'),
+          ),
           IconButton(
             icon: const Icon(Icons.camera_alt),
             onPressed: () => Navigator.push(

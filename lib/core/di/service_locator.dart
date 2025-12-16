@@ -3,6 +3,7 @@ import '../data/isar_chat_repository.dart';
 import '../domain/repository/i_chat_repository.dart';
 import '../data/script_repository.dart';
 import '../services/notification_service.dart';
+import '../services/audio_service.dart';
 import '../logic/narrative_engine.dart';
 import '../logic/expression_evaluator.dart';
 
@@ -13,7 +14,14 @@ void setupServiceLocator() {
   getIt.registerSingleton<ScriptRepository>(ScriptRepository());
   getIt.registerLazySingleton<ExpressionEvaluator>(() => ExpressionEvaluator());
   getIt.registerLazySingleton<NotificationService>(() => NotificationService());
+  getIt.registerLazySingleton<AudioService>(() => AudioService());
   getIt.registerLazySingleton<NarrativeEngine>(
-    () => NarrativeEngine(getIt(), getIt(), getIt(), getIt()),
+    () => NarrativeEngine(
+      getIt<IChatRepository>(),
+      getIt<ScriptRepository>(),
+      getIt<ExpressionEvaluator>(),
+      getIt<NotificationService>(),
+      getIt<AudioService>(),
+    ),
   );
 }

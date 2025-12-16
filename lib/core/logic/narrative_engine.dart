@@ -6,6 +6,7 @@ import '../data/script_repository.dart';
 import '../domain/model/game_state.dart';
 import '../domain/model/feed_post.dart';
 import '../services/notification_service.dart';
+import '../services/audio_service.dart';
 import 'expression_evaluator.dart';
 
 class NarrativeEngine {
@@ -13,12 +14,14 @@ class NarrativeEngine {
   final ScriptRepository _scriptRepository;
   final ExpressionEvaluator _evaluator;
   final NotificationService _notificationService;
+  final AudioService _audioService;
 
   NarrativeEngine(
     this._repository,
     this._scriptRepository,
     this._evaluator,
     this._notificationService,
+    this._audioService,
   );
 
   ScriptNode? getNode(String id) => _scriptRepository.getNode(id);
@@ -113,6 +116,17 @@ class NarrativeEngine {
         ..type = MessageType.text;
 
       await _repository.saveMessage(msg);
+
+      // Play SFX
+      print(
+        "DEBUG: NarrativeEngine Triggering SFX for speaker: ${msg.speakerId}",
+      );
+      // We assume assets exist at 'assets/sounds/...'
+      if (msg.speakerId == 'player') {
+        await _audioService.playSfx('sounds/message_sent.mp3');
+      } else {
+        await _audioService.playSfx('sounds/message_received.mp3');
+      }
     }
 
     // Process Actions
