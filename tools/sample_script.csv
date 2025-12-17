@@ -1,6 +1,13 @@
-id,text,speakerId,type,nextNodeId,choices,wait_duration,wait_notification,actions
-start,Hey user! Use this format to write scripts.,Green,dialogue,choice_demo,,,,
-choice_demo,,,choice,,Yes -> yes_node | No -> no_node,,,
-yes_node,Great! You selected Yes.,Green,dialogue,end,,,trust+=1
-no_node,Oh... okay.,Green,dialogue,end,,,
-end,,system,system,,,,,
+id,text,speakerId,type,nextNodeId,choices,wait_duration,wait_notification,actions,images,timestamp_offset
+start,Hey. You awake?,Green,dialogue,choice_awake,,,,,,
+choice_awake,,,choice,,Who is this? -> node_who | Yeah... sort of. Why? -> node_why,,,,,,
+node_who,"Just a ghost. Or maybe the girl next door correctly guessing your number. Does it matter?",Green,dialogue,choice_matter,,,,,,
+node_why,"Look out your window. The fire in the district... it's beautiful from up here. Like a dying star.",Green,dialogue,choice_matter,,,trust += 1,,
+choice_matter,,,choice,,You're crazy. -> node_crazy | I don't see any fire. -> node_blind | Where are you? -> node_roof,,,,,,
+node_crazy,"Maybe. But I'm the one with the cold beer. Enjoy your sleep.",Green,dialogue,end,,,,,,
+node_blind,You have to squint. Or maybe allow yourself to imagine it. Nevermind... I need a moment.,Green,dialogue,node_wait_test,,,,,,
+node_wait_test,,,wait,node_green_return,,10,Green is back online.,,,
+node_green_return,"Okay, the fire trucks are here. Loud.",Green,dialogue,end,,,,,,
+node_roof,"I'm on the roof. Come up. Bring strawberries if you have them.",Green,dialogue,node_roof_moment,,,,,,
+node_roof_moment,"The smoke smells like burnt peaches today. 🚬🌇",Green,moment,end,,,,,assets/img/city_view.png,0
+end,[Green went offline],system,system,,,,,,,

@@ -18,6 +18,22 @@ class FeedPage extends StatelessWidget {
 class FeedView extends StatelessWidget {
   const FeedView({super.key});
 
+  String _formatTime(DateTime timestamp) {
+    final now = DateTime.now();
+    final difference = now.difference(timestamp);
+
+    if (difference.inHours < 24 && now.day == timestamp.day) {
+      // Today: HH:mm
+      return "${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}";
+    } else if (difference.inHours < 48 && now.day - timestamp.day == 1) {
+      // Yesterday
+      return "Yesterday";
+    } else {
+      // Older: MM-dd
+      return "${timestamp.month.toString().padLeft(2, '0')}-${timestamp.day.toString().padLeft(2, '0')}";
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -37,10 +53,21 @@ class FeedView extends StatelessWidget {
                 final post = state.posts[index];
                 return ListTile(
                   leading: CircleAvatar(child: Text(post.authorId[0])),
-                  title: Text(post.authorId),
+                  title: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        post.authorId,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      // Timestamp (Top Right style, or could be bottom)
+                      // Let's put it here for compactness
+                    ],
+                  ),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      const SizedBox(height: 4),
                       Text(post.content),
                       if (post.images.isNotEmpty)
                         Padding(
@@ -54,17 +81,29 @@ class FeedView extends StatelessWidget {
                                 return Container(
                                   width: 150,
                                   margin: const EdgeInsets.only(right: 8),
-                                  color:
-                                      Colors.grey[800], // Placeholder for image
-                                  child: const Icon(
-                                    Icons.image,
-                                    color: Colors.white,
-                                  ),
+                                  color: Colors.grey[800],
+                                  child: post.images[i].startsWith('assets/')
+                                      ? Image.asset(
+                                          post.images[i],
+                                          fit: BoxFit.cover,
+                                        )
+                                      : const Icon(
+                                          Icons.image,
+                                          color: Colors.white,
+                                        ),
                                 );
                               },
                             ),
                           ),
                         ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _formatTime(post.timestamp),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.outline,
+                          fontSize: 12,
+                        ),
+                      ),
                     ],
                   ),
                   trailing: IconButton(
@@ -73,7 +112,7 @@ class FeedView extends StatelessWidget {
                     ),
                     color: post.isLiked ? Colors.red : null,
                     onPressed: () {
-                      // TODO: Implement like action
+                      context.read<FeedCubit>().toggleLike(post.uuid);
                     },
                   ),
                 );

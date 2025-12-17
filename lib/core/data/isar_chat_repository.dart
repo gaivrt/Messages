@@ -98,6 +98,21 @@ class IsarChatRepository implements IChatRepository {
   }
 
   @override
+  Future<void> toggleLike(String postUuid) async {
+    final isar = await _db;
+    await isar.writeTxn(() async {
+      final post = await isar.feedPosts
+          .filter()
+          .uuidEqualTo(postUuid)
+          .findFirst();
+      if (post != null) {
+        post.isLiked = !post.isLiked;
+        await isar.feedPosts.put(post);
+      }
+    });
+  }
+
+  @override
   Future<void> clearAllData() async {
     final isar = await _db;
     await isar.writeTxn(() async {

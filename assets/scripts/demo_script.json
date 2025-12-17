@@ -1,13 +1,15 @@
 {
-    "script_id": "demo_midori_v1",
+    "script_id": "demo_script",
     "nodes": {
         "start": {
+            "id": "start",
             "text": "Hey. You awake?",
             "speakerId": "Green",
-            "nextNodeId": "choice_awake",
-            "actions": []
+            "type": "dialogue",
+            "nextNodeId": "choice_awake"
         },
         "choice_awake": {
+            "id": "choice_awake",
             "type": "choice",
             "choices": [
                 {
@@ -21,19 +23,21 @@
             ]
         },
         "node_who": {
+            "id": "node_who",
             "text": "Just a ghost. Or maybe the girl next door correctly guessing your number. Does it matter?",
             "speakerId": "Green",
+            "type": "dialogue",
             "nextNodeId": "choice_matter"
         },
         "node_why": {
+            "id": "node_why",
             "text": "Look out your window. The fire in the district... it's beautiful from up here. Like a dying star.",
             "speakerId": "Green",
-            "nextNodeId": "choice_matter",
-            "actions": [
-                "trust += 1"
-            ]
+            "type": "dialogue",
+            "nextNodeId": "choice_matter"
         },
         "choice_matter": {
+            "id": "choice_matter",
             "type": "choice",
             "choices": [
                 {
@@ -46,45 +50,65 @@
                 },
                 {
                     "text": "Where are you?",
-                    "nextNodeId": "node_roof",
-                    "condition": "trust >= 1"
+                    "nextNodeId": "node_roof"
                 }
             ]
         },
         "node_crazy": {
+            "id": "node_crazy",
             "text": "Maybe. But I'm the one with the cold beer. Enjoy your sleep.",
             "speakerId": "Green",
+            "type": "dialogue",
             "nextNodeId": "end"
         },
         "node_blind": {
+            "id": "node_blind",
             "text": "You have to squint. Or maybe allow yourself to imagine it. Nevermind... I need a moment.",
             "speakerId": "Green",
+            "type": "dialogue",
             "nextNodeId": "node_wait_test"
         },
         "node_wait_test": {
+            "id": "node_wait_test",
+            "type": "wait",
+            "nextNodeId": "node_green_return",
             "wait": {
                 "durationSeconds": 10,
                 "notificationText": "Green is back online."
-            },
-            "nextNodeId": "node_green_return"
+            }
         },
         "node_green_return": {
+            "id": "node_green_return",
             "text": "Okay, the fire trucks are here. Loud.",
             "speakerId": "Green",
+            "type": "dialogue",
             "nextNodeId": "end"
         },
         "node_roof": {
+            "id": "node_roof",
             "text": "I'm on the roof. Come up. Bring strawberries if you have them.",
             "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_roof_moment"
+        },
+        "node_roof_moment": {
+            "id": "node_roof_moment",
+            "text": "The smoke smells like burnt peaches today. 🚬🌇",
+            "speakerId": "Green",
+            "type": "moment",
             "nextNodeId": "end",
-            "actions": [
-                "unlock_moment('moment_roof')"
-            ]
+            "assets": {
+                "images": [
+                    "assets/img/city_view.png"
+                ],
+                "timestampOffsetSeconds": 0
+            }
         },
         "end": {
+            "id": "end",
             "text": "[Green went offline]",
-            "type": "system",
-            "nextNodeId": null
+            "speakerId": "system",
+            "type": "system"
         }
     }
 }

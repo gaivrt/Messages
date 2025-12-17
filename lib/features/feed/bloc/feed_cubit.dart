@@ -48,6 +48,10 @@ class FeedCubit extends Cubit<FeedState> {
     );
   }
 
+  Future<void> toggleLike(String postUuid) async {
+    await _repository.toggleLike(postUuid);
+  }
+
   @override
   Future<void> close() {
     _feedSubscription?.cancel();

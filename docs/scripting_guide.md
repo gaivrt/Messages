@@ -128,3 +128,65 @@ Controls background music.
 "actions": [ "play_bgm('rain.mp3')" ]
 "actions": [ "stop_bgm" ]
 ```
+
+## 5. Excel/CSV Workflow (Recommended)
+You can write your script in a spreadsheet (Excel, Google Sheets) and convert it to JSON.
+
+### Setup
+1. Use the template: `tools/template_script.csv`.
+2. Ensure you have Python installed.
+
+### Columns
+- `id`: Unique Node ID (Required).
+- `text`: Dialogue content.
+- `speakerId`: "Green", "Midori", or "system".
+- `type`: "dialogue" (default), "choice", "system", "wait".
+- `nextNodeId`: ID of the next node.
+- `choices`: Format "Option A -> node_a | Option B -> node_b".
+- `wait_duration`: Seconds (for wait type).
+- `wait_notification`: Notification text (for wait type).
+- `actions`: "trust += 1 | unlock_moment('m1')".
+
+### Converting
+Run the following command in the terminal:
+```bash
+python tools/convert_excel_to_json.py tools/your_script.csv assets/scripts/chapter_1.json
+```
+
+## 6. Configuring Moments (Feed)
+"Moments" are social media posts that can be unlocked by the script command `unlock_moment('moment_id')`.
+
+### File Location
+Definitions are stored in: `assets/scripts/feed_posts.json`
+
+### Format
+It is a simple JSON map where the key is the `moment_id`.
+
+```json
+{
+    "moment_roof": {
+        "authorId": "Green",
+        "content": "The smoke smells like burnt peaches today. 🚬🌇",
+        "images": ["assets/img/city_view.png"],
+        "timestampOffsetSeconds": 0
+    }
+}
+```
+
+- **Keys**:
+    - `authorId`: Display name of the poster.
+    - `content`: Text content of the post.
+    - `images`: List of asset paths for attached images.
+
+### Important: Triggers
+Defining a moment in `feed_posts.json` **does not** show it automatically. You MUST trigger it in the script using the action:
+`unlock_moment('moment_id')`
+
+### Inline vs External
+| Feature | Inline (CSV `type=moment`) | External (JSON + `unlock_moment`) |
+| :--- | :--- | :--- |
+| **Where to write** | Directly in the CSV script row | `feed_posts.json` |
+| **Trigger** | Automatic when node is reached | Manual via `actions` column |
+| **Use Case** | Simple, story-flow driven posts | Complex posts, or posts unlocked by choices/logic |
+
+

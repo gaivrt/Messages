@@ -1,7 +1,7 @@
 {
-    "moment_roof": {
+    "demo_moment": {
         "authorId": "Green",
-        "content": "The smoke smells like burnt peaches today. 🚬🌇",
+        "content": "This is a demo moment from the external JSON file.",
         "images": [],
         "timestampOffsetSeconds": 0
     }

@@ -91,6 +91,21 @@ def convert_csv_to_json(csv_path, json_path):
                 actions = parse_actions(actions_str)
                 if actions:
                     node['actions'] = actions
+
+                # Assets (Generic) - for Moments or other rich content
+                # Support 'images' column: "img1.png|img2.png"
+                images_str = row.get('images', '')
+                timestamp_offset = row.get('timestamp_offset', '')
+                
+                assets = {}
+                if images_str:
+                    assets['images'] = [img.strip() for img in images_str.split('|') if img.strip()]
+                
+                if timestamp_offset and timestamp_offset.isdigit():
+                    assets['timestampOffsetSeconds'] = int(timestamp_offset)
+                
+                if assets:
+                    node['assets'] = assets
                     
                 nodes[node_id] = node
                 

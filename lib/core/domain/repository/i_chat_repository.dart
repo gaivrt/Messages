@@ -17,6 +17,7 @@ abstract class IChatRepository {
   Future<List<FeedPost>> getUnlockedFeed();
   Stream<List<FeedPost>> watchUnlockedFeed();
   Future<void> saveFeedPost(FeedPost post);
+  Future<void> toggleLike(String postUuid);
 
   // Reset
   Future<void> clearAllData();

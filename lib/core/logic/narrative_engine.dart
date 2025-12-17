@@ -50,6 +50,27 @@ class NarrativeEngine {
       ..lastActiveTime = DateTime.now();
     await _repository.saveGameState(state);
 
+    // Initialize Default Moments (Backstory)
+    final initialPosts = _scriptRepository.getInitialFeedPosts();
+    for (final postData in initialPosts) {
+      final List<String> images = [];
+      if (postData['images'] != null) {
+        images.addAll((postData['images'] as List).map((e) => e.toString()));
+      }
+
+      final post = FeedPost()
+        ..uuid = postData['id']
+        ..authorId = postData['authorId'] ?? 'System'
+        ..content = postData['content'] ?? ''
+        ..images = images
+        ..timestamp = DateTime.now().subtract(
+          const Duration(days: 1),
+        ); // Backdated 1 day
+
+      // Check if already exists to avoid dupes on restart (though clearAllData handles this usually)
+      await _repository.saveFeedPost(post);
+    }
+
     // Process Start Node
     await _processNode('start');
   }
@@ -83,6 +104,7 @@ class NarrativeEngine {
 
     // Check for Wait
     if (node.wait != null && node.wait!.durationSeconds != null) {
+      // ... code kept as is ... (referring to existing wait logic)
       final duration = Duration(seconds: node.wait!.durationSeconds!);
       final resumeTime = DateTime.now().add(duration);
 
@@ -104,6 +126,43 @@ class NarrativeEngine {
 
       // STOP Processing (Wait started)
       return;
+    }
+
+    // Check for Inline Moment (Feed Post)
+    if (node.type == 'moment') {
+      // Inline Moment (Feed Post)
+      // Uses "text" as content, "speakerId" as authorId
+      // Uses "assets['images']" list if present
+      final List<String> images = [];
+      if (node.assets != null && node.assets!.containsKey('images')) {
+        final imgs = node.assets!['images'];
+        if (imgs is List) {
+          images.addAll(imgs.map((e) => e.toString()));
+        }
+      }
+
+      int offset = 0;
+      if (node.assets != null &&
+          node.assets!.containsKey('timestampOffsetSeconds')) {
+        offset = node.assets!['timestampOffsetSeconds'] as int;
+      }
+
+      final post = FeedPost()
+        ..uuid = node.id
+        ..authorId = node.speakerId ?? 'System'
+        ..content = node.text ?? ''
+        ..images = images
+        ..timestamp = DateTime.now().add(Duration(seconds: offset));
+
+      await _repository.saveFeedPost(post);
+
+      // Auto-advance if not end
+      if (node.nextNodeId != null) {
+        // Add small natural delay before continuing
+        await Future.delayed(const Duration(milliseconds: 500));
+        await _processNode(node.nextNodeId!);
+      }
+      return; // Done processing moment node
     }
 
     // Create Message from Node text (if not a pure wait node)
