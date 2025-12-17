@@ -55,6 +55,7 @@ Makes the character "go offline" for a set time.
 
 ```json
 "node_brb": {
+    "type": "wait",
     "wait": {
         "durationSeconds": 60,
         "notificationText": "Green is back online."
@@ -62,6 +63,25 @@ Makes the character "go offline" for a set time.
     "nextNodeId": "node_returned"
 }
 ```
+
+### D. System Message Node
+Displays central, italicized text without an avatar (e.g., "[Green went offline]").
+- `type`: "system"
+- `text`: The system message content.
+- `nextNodeId`: Where to jump to.
+
+```json
+"node_offline": {
+    "type": "system",
+    "text": "[Green went offline]",
+    "nextNodeId": "node_brb"
+}
+```
+
+### E. Speaker Identity
+- **Dynamic Title**: The chat title bar will automatically update to show the current speaker's name based on the `speakerId` field of the messages.
+- **Avatars**: Messages from speakers other than "player" will display an avatar (`assets/img/avatar.png`).
+- **Grouping**: Consecutive messages from the same speaker will group together, showing the avatar only on the first one.
 
 ## 3. Logic & Variables
 You can use a simple scripting language in `condition` (for choices) and `actions` (for nodes).

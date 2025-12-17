@@ -1,0 +1,6 @@
+id,text,speakerId,type,nextNodeId,choices,wait_duration,wait_notification,actions
+start,Hey user! Use this format to write scripts.,Green,dialogue,choice_demo,,,,
+choice_demo,,,choice,,Yes -> yes_node | No -> no_node,,,
+yes_node,Great! You selected Yes.,Green,dialogue,end,,,trust+=1
+no_node,Oh... okay.,Green,dialogue,end,,,
+end,,system,system,,,,,
