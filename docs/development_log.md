@@ -40,6 +40,11 @@
     -   Added "Like" toggle with database persistence.
     -   Implemented WeChat-style timestamp formatting (Today/Yesterday/Date).
 
+#### Slice 6: Chat Aesthetics & Timestamps 🕒
+-   **Date Headers**: Implemented WhatsApp-style date separators (e.g., "Today", "Yesterday") that appear dynamically when the conversation day changes.
+-   **Message Times**: Added discrete timestamps next to message bubbles for better context.
+-   **Visual Polish**: Aligned timestamps to the bottom-right of bubbles and refined the "System Message" styling.
+
 ### 🛠️ Technical Highlights
 - **Engine Design**: The `NarrativeEngine` is completely decoupled from the UI, allowing for background processing and robust state management.
 - **Database**: `Isar` provides high-performance, synchronous/asynchronous access to game state, ensuring no data loss.

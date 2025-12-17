@@ -1,0 +1,410 @@
+{
+    "script_id": "forest",
+    "nodes": {
+        "start": {
+            "id": "start",
+            "text": "喂，醒醒。还在睡吗？",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_wake_up"
+        },
+        "node_wake_up": {
+            "id": "node_wake_up",
+            "text": "快看窗外。不得了了。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "choice_window"
+        },
+        "choice_window": {
+            "id": "choice_window",
+            "type": "choice",
+            "choices": [
+                {
+                    "text": "看到什么了？",
+                    "nextNodeId": "node_what_see"
+                },
+                {
+                    "text": "怎么了绿子？",
+                    "nextNodeId": "node_whats_up"
+                }
+            ]
+        },
+        "node_whats_up": {
+            "id": "node_whats_up",
+            "text": "别废话，快去阳台。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_fire_reveal"
+        },
+        "node_what_see": {
+            "id": "node_what_see",
+            "text": "烟啊，全是烟。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_fire_reveal"
+        },
+        "node_fire_reveal": {
+            "id": "node_fire_reveal",
+            "text": "附近的木材厂着火了。火势正旺呢，像要把这该死的世界都烧光一样。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_balcony"
+        },
+        "node_balcony": {
+            "id": "node_balcony",
+            "text": "我现在就坐在晾衣台上。手里拿着啤酒，背着吉他。你要不要也爬上来？",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "choice_join"
+        },
+        "choice_join": {
+            "id": "choice_join",
+            "type": "choice",
+            "choices": [
+                {
+                    "text": "马上就来。",
+                    "nextNodeId": "node_join_yes"
+                },
+                {
+                    "text": "这样不好吧？",
+                    "nextNodeId": "node_join_no"
+                }
+            ]
+        },
+        "node_join_no": {
+            "id": "node_join_no",
+            "text": "哪怕是世界末日，你也这么守规矩吗？真没劲。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_singing"
+        },
+        "node_join_yes": {
+            "id": "node_join_yes",
+            "text": "这就对了。带上你的好奇心。这可是难得的景观。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_singing"
+        },
+        "node_singing": {
+            "id": "node_singing",
+            "text": "我要唱歌了。在这个浓烟滚滚的星期天午后。这简直太超现实了，对吧？",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_fire_moment"
+        },
+        "node_fire_moment": {
+            "id": "node_fire_moment",
+            "text": "火光映在云层上，像不像我们那天看过的奇怪电影？🔥🎸",
+            "speakerId": "Green",
+            "type": "moment",
+            "nextNodeId": "node_wait_singing",
+            "actions": [
+                "assets/img/fire_smoke.png"
+            ],
+            "assets": {
+                "images": [
+                    "0"
+                ]
+            }
+        },
+        "node_wait_singing": {
+            "id": "node_wait_singing",
+            "type": "wait",
+            "nextNodeId": "node_hospital_transition",
+            "wait": {
+                "durationSeconds": 5,
+                "notificationText": "绿子正在弹吉他..."
+            }
+        },
+        "node_hospital_transition": {
+            "id": "node_hospital_transition",
+            "text": "火灭了。真扫兴。我也该回到现实了。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_dad_topic"
+        },
+        "node_dad_topic": {
+            "id": "node_dad_topic",
+            "text": "你也知道吧，今天轮到我去医院陪护老爸。那地方简直是个黑洞。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "choice_hospital"
+        },
+        "choice_hospital": {
+            "id": "choice_hospital",
+            "type": "choice",
+            "choices": [
+                {
+                    "text": "辛苦你了。",
+                    "nextNodeId": "node_empathy"
+                },
+                {
+                    "text": "还在吃黄瓜吗？",
+                    "nextNodeId": "node_cucumber"
+                }
+            ]
+        },
+        "node_empathy": {
+            "id": "node_empathy",
+            "text": "别用那种同情的语气。我不需要同情，我只需要你听我说话。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_hospital_scene"
+        },
+        "node_cucumber": {
+            "id": "node_cucumber",
+            "text": "你也记得那个？哈哈。是的，老爸哪怕脑袋里长了瘤子，吃起黄瓜来还是咔嚓咔嚓的。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_hospital_scene"
+        },
+        "node_hospital_scene": {
+            "id": "node_hospital_scene",
+            "text": "你知道在医院里我最讨厌什么吗？那股味道，还有那些装模作样的亲戚。每个人都想教我怎么做个'孝顺女儿'。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_biscuit_theory"
+        },
+        "node_biscuit_theory": {
+            "id": "node_biscuit_theory",
+            "text": "这时候我就想起了那个'饼干罐'理论。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "choice_biscuit"
+        },
+        "choice_biscuit": {
+            "id": "choice_biscuit",
+            "type": "choice",
+            "choices": [
+                {
+                    "text": "饼干罐？",
+                    "nextNodeId": "node_explain_biscuit"
+                },
+                {
+                    "text": "我想听听。",
+                    "nextNodeId": "node_explain_biscuit"
+                }
+            ]
+        },
+        "node_explain_biscuit": {
+            "id": "node_explain_biscuit",
+            "text": "人生就像一罐饼干。里面有你喜欢的，也有你不喜欢的。如果你先把喜欢的都吃光了，剩下的就全是不喜欢的了。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_biscuit_2"
+        },
+        "node_biscuit_2": {
+            "id": "node_biscuit_2",
+            "text": "我觉得现在的我，就是在拼命吃那些难吃的饼干。既然现在这么难熬，往后一定会轻松一点吧。我是这样想的。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "choice_comfort"
+        },
+        "choice_comfort": {
+            "id": "choice_comfort",
+            "type": "choice",
+            "choices": [
+                {
+                    "text": "很有道理。",
+                    "nextNodeId": "node_thanks"
+                },
+                {
+                    "text": "你真坚强。",
+                    "nextNodeId": "node_tough"
+                }
+            ]
+        },
+        "node_tough": {
+            "id": "node_tough",
+            "text": "我才不坚强。我只是没办法。如果不这样想，我早就崩溃了。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_love_intro"
+        },
+        "node_thanks": {
+            "id": "node_thanks",
+            "text": "是吧？这是绿子大人的生活哲学。学着点。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_love_intro"
+        },
+        "node_love_intro": {
+            "id": "node_love_intro",
+            "text": "喂，渡边君。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_love_question"
+        },
+        "node_love_question": {
+            "id": "node_love_question",
+            "text": "你喜欢我吗？",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "choice_love"
+        },
+        "choice_love": {
+            "id": "choice_love",
+            "type": "choice",
+            "choices": [
+                {
+                    "text": "喜欢。",
+                    "nextNodeId": "node_love_yes"
+                },
+                {
+                    "text": "不知道。",
+                    "nextNodeId": "node_love_dunno"
+                }
+            ]
+        },
+        "node_love_dunno": {
+            "id": "node_love_dunno",
+            "text": "你这人真是不干脆。不过，这也很像你。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_shortcake_intro"
+        },
+        "node_love_yes": {
+            "id": "node_love_yes",
+            "text": "那我想问问，喜欢到什么程度？",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_spring_bear_intro"
+        },
+        "node_spring_bear_intro": {
+            "id": "node_spring_bear_intro",
+            "text": "就像喜欢春天的熊一样。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_bear_reaction"
+        },
+        "node_bear_reaction": {
+            "id": "node_bear_reaction",
+            "text": "春天的熊？那是什么鬼比喻？",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_bear_explain"
+        },
+        "node_bear_explain": {
+            "id": "node_bear_explain",
+            "text": "在春天的原野里，你一个人正走着，对面走来一只可爱的小熊，浑身的毛活像天鹅绒，眼睛圆鼓鼓的。它对你说：'你好，小姐，和我一块儿打滚玩好么？'",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_bear_explain_2"
+        },
+        "node_bear_explain_2": {
+            "id": "node_bear_explain_2",
+            "text": "接着，你就和小熊抱在一起，顺着长满三叶草的山坡咕噜咕噜滚下去，整整玩了一天。你说棒不棒？",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "choice_bear"
+        },
+        "choice_bear": {
+            "id": "choice_bear",
+            "type": "choice",
+            "choices": [
+                {
+                    "text": "太棒了。",
+                    "nextNodeId": "node_bear_final"
+                }
+            ]
+        },
+        "node_bear_final": {
+            "id": "node_bear_final",
+            "text": "我就这么喜欢你。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_shortcake_intro"
+        },
+        "node_shortcake_intro": {
+            "id": "node_shortcake_intro",
+            "text": "其实我要的爱很简单。就是'草莓蛋糕'。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_shortcake_explain"
+        },
+        "node_shortcake_explain": {
+            "id": "node_shortcake_explain",
+            "text": "比如说，我现在对你说我想吃草莓蛋糕，你就立刻丢下一切去买，气喘吁吁地跑回来递给我。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_shortcake_climax"
+        },
+        "node_shortcake_climax": {
+            "id": "node_shortcake_climax",
+            "text": "然后我说：'我现在不想吃这个了'，然后把它从窗户扔出去。我要的是这种哪怕任性你也会包容的爱。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "choice_crazy"
+        },
+        "choice_crazy": {
+            "id": "choice_crazy",
+            "type": "choice",
+            "choices": [
+                {
+                    "text": "这有点过分吧？",
+                    "nextNodeId": "node_crazy_yes"
+                },
+                {
+                    "text": "我大概能理解。",
+                    "nextNodeId": "node_crazy_no"
+                }
+            ]
+        },
+        "node_crazy_yes": {
+            "id": "node_crazy_yes",
+            "text": "也许吧。但我就是想要这种百分之百的任性。这是我在寻找的证明。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_ending"
+        },
+        "node_crazy_no": {
+            "id": "node_crazy_no",
+            "text": "真的？那你可要在下次见面时做好准备哦。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_ending"
+        },
+        "node_ending": {
+            "id": "node_ending",
+            "text": "我也许有点累了。说了这么多奇怪的话。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_ending_2"
+        },
+        "node_ending_2": {
+            "id": "node_ending_2",
+            "text": "但我并不讨厌这种感觉。只要你在这里听着。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "node_ending_moment"
+        },
+        "node_ending_moment": {
+            "id": "node_ending_moment",
+            "text": "下次见面，记得带上我去买新衣服。我要穿得像春天一样。👗✨",
+            "speakerId": "Green",
+            "type": "moment",
+            "nextNodeId": "node_offline",
+            "actions": [
+                "assets/img/green_dress.png"
+            ],
+            "assets": {
+                "images": [
+                    "0"
+                ]
+            }
+        },
+        "node_offline": {
+            "id": "node_offline",
+            "text": "我得去睡一会儿了。要在梦里变成那只熊哦。晚安。",
+            "speakerId": "Green",
+            "type": "dialogue",
+            "nextNodeId": "end"
+        },
+        "end": {
+            "id": "end",
+            "text": "[Green 下线了]",
+            "speakerId": "system",
+            "type": "system"
+        }
+    }
+}

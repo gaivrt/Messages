@@ -119,26 +119,56 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
                       // 1. Messages
                       if (index < messages.length) {
                         final message = messages[index];
+                        final isMe = message.speakerId == 'player';
 
-                        if (message.type == MessageType.system) {
-                          return _buildSystemMessage(message, context);
+                        // Date Header Logic
+                        bool showDateHeader = false;
+                        if (index == 0) {
+                          showDateHeader = true;
+                        } else {
+                          final prevMessage = messages[index - 1];
+                          final prevDate = prevMessage.timestamp;
+                          final currDate = message.timestamp;
+                          if (prevDate.day != currDate.day ||
+                              prevDate.month != currDate.month ||
+                              prevDate.year != currDate.year) {
+                            showDateHeader = true;
+                          }
                         }
 
-                        final isMe = message.speakerId == 'player';
+                        if (message.type == MessageType.system) {
+                          return Column(
+                            children: [
+                              if (showDateHeader)
+                                _buildDateHeader(message.timestamp),
+                              _buildSystemMessage(message, context),
+                            ],
+                          );
+                        }
+
                         bool showAvatar = true;
                         if (!isMe && index > 0) {
                           final prevMessage = messages[index - 1];
-                          // Only group if previous wasn't system and speaker matches
-                          if (prevMessage.type != MessageType.system &&
+                          // Only group if previous wasn't system and speaker matches AND same day
+                          // (If date header is shown, force avatar)
+                          if (!showDateHeader &&
+                              prevMessage.type != MessageType.system &&
                               prevMessage.speakerId == message.speakerId) {
                             showAvatar = false;
                           }
                         }
-                        return _buildMessageBubble(
-                          message,
-                          isMe,
-                          context,
-                          showAvatar: showAvatar,
+
+                        return Column(
+                          children: [
+                            if (showDateHeader)
+                              _buildDateHeader(message.timestamp),
+                            _buildMessageBubble(
+                              message,
+                              isMe,
+                              context,
+                              showAvatar: showAvatar,
+                            ),
+                          ],
                         );
                       }
 
@@ -268,7 +298,7 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
         mainAxisAlignment: isMe
             ? MainAxisAlignment.end
             : MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.end, // Align time to bottom
         children: [
           if (!isMe) ...[
             if (showAvatar)
@@ -287,6 +317,20 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
               const SizedBox(width: 36), // 18*2 for radius
             const SizedBox(width: 8),
           ],
+
+          if (isMe) ...[
+            Padding(
+              padding: const EdgeInsets.only(right: 4, bottom: 2),
+              child: Text(
+                _formatMessageTime(msg.timestamp),
+                style: TextStyle(
+                  fontSize: 10,
+                  color: Theme.of(context).colorScheme.outline,
+                ),
+              ),
+            ),
+          ],
+
           Flexible(
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
@@ -316,11 +360,44 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
               ),
             ),
           ),
+
+          if (!isMe) ...[
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 2),
+              child: Text(
+                _formatMessageTime(msg.timestamp),
+                style: TextStyle(
+                  fontSize: 10,
+                  color: Theme.of(context).colorScheme.outline,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 
+  String _formatMessageTime(DateTime timestamp) {
+    return "${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}";
+  }
+
+  String _formatDateHeader(DateTime timestamp) {
+    final now = DateTime.now();
+    final difference = now.difference(timestamp);
+
+    if (now.year == timestamp.year &&
+        now.month == timestamp.month &&
+        now.day == timestamp.day) {
+      return "今天"; // Today
+    } else if (difference.inHours < 48 && now.day - timestamp.day == 1) {
+      return "昨天"; // Yesterday
+    } else {
+      return "${timestamp.month}月${timestamp.day}日"; // MM-dd
+    }
+  }
+
+  @override
   Widget _buildSystemMessage(Message msg, BuildContext context) {
     return Container(
       alignment: Alignment.center,
@@ -334,6 +411,28 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
           ).colorScheme.onSurfaceVariant.withOpacity(0.7),
           fontSize: 12,
           fontStyle: FontStyle.italic,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDateHeader(DateTime timestamp) {
+    return Container(
+      alignment: Alignment.center,
+      margin: const EdgeInsets.symmetric(vertical: 16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        decoration: BoxDecoration(
+          color: const Color(0xFF2C2C2E), // Dark background for date
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          _formatDateHeader(timestamp),
+          style: const TextStyle(
+            color: Colors.white70,
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
     );

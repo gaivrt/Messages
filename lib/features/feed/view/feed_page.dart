@@ -52,7 +52,6 @@ class FeedView extends StatelessWidget {
               itemBuilder: (context, index) {
                 final post = state.posts[index];
                 return ListTile(
-                  leading: CircleAvatar(child: Text(post.authorId[0])),
                   title: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [

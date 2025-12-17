@@ -12,7 +12,7 @@ class ScriptRepository {
 
     // In a real app we might list files, but here we load valid known scripts.
     final jsonString = await rootBundle.loadString(
-      'assets/scripts/demo_script.json',
+      'assets/scripts/forest.json',
     );
     final json = jsonDecode(jsonString);
 
