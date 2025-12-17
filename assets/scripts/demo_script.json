@@ -1,5 +1,5 @@
 {
-    "script_id": "demo_script",
+    "script_id": "sample_script",
     "nodes": {
         "start": {
             "id": "start",

@@ -351,7 +351,7 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
               controller: _controller,
               enabled: !readOnly, // Disable text field when choosing
               decoration: InputDecoration(
-                hintText: readOnly ? 'Select a choice...' : 'Type a message...',
+                hintText: readOnly ? '请做出选择...' : '请输入消息...',
                 border: const OutlineInputBorder(
                   borderRadius: BorderRadius.all(Radius.circular(24)),
                 ),

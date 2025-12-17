@@ -31,6 +31,15 @@
     - Added critical `Manifest` receivers for background execution.
     - Achieved 100% reliability for background wakeups vs. "Wall Clock" drifts.
 
+#### Slice 5: Moments Integration (Hybrid Strategy) 📸
+-   **Inline Moments**: Integrated social feed posts directly into the CSV/JSON scripting flow for seamless storytelling.
+-   **Hybrid Loading**: Implemented a dual-source strategy:
+    -   `feed_posts.json`: For "Backstory" (pre-game historical posts).
+    -   Inline Script: For "Live" events triggered by story progression.
+-   **Interactive Feed**:
+    -   Added "Like" toggle with database persistence.
+    -   Implemented WeChat-style timestamp formatting (Today/Yesterday/Date).
+
 ### 🛠️ Technical Highlights
 - **Engine Design**: The `NarrativeEngine` is completely decoupled from the UI, allowing for background processing and robust state management.
 - **Database**: `Isar` provides high-performance, synchronous/asynchronous access to game state, ensuring no data loss.

@@ -27,7 +27,7 @@ class FeedView extends StatelessWidget {
       return "${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}";
     } else if (difference.inHours < 48 && now.day - timestamp.day == 1) {
       // Yesterday
-      return "Yesterday";
+      return "昨天";
     } else {
       // Older: MM-dd
       return "${timestamp.month.toString().padLeft(2, '0')}-${timestamp.day.toString().padLeft(2, '0')}";
@@ -37,14 +37,14 @@ class FeedView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Moments')),
+      appBar: AppBar(title: const Text('动态')),
       body: BlocBuilder<FeedCubit, FeedState>(
         builder: (context, state) {
           if (state is FeedInitial || state is FeedLoading) {
             return const Center(child: CircularProgressIndicator());
           } else if (state is FeedLoaded) {
             if (state.posts.isEmpty) {
-              return const Center(child: Text('No moments yet.'));
+              return const Center(child: Text('暂无动态'));
             }
             return ListView.separated(
               itemCount: state.posts.length,

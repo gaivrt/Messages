@@ -146,6 +146,8 @@ You can write your script in a spreadsheet (Excel, Google Sheets) and convert it
 - `wait_duration`: Seconds (for wait type).
 - `wait_notification`: Notification text (for wait type).
 - `actions`: "trust += 1 | unlock_moment('m1')".
+- `images`: "assets/img/a.png | assets/img/b.png".
+- `timestamp_offset`: Integer seconds from "now".
 
 ### Converting
 Run the following command in the terminal:
@@ -153,40 +155,51 @@ Run the following command in the terminal:
 python tools/convert_excel_to_json.py tools/your_script.csv assets/scripts/chapter_1.json
 ```
 
-## 6. Configuring Moments (Feed)
-"Moments" are social media posts that can be unlocked by the script command `unlock_moment('moment_id')`.
+## 6. Configuring Moments (Feed) & Hybrid Strategy
+"Moments" are social media posts. The game uses a **Hybrid Strategy** to manage them:
 
-### File Location
-Definitions are stored in: `assets/scripts/feed_posts.json`
+1.  **Backstory (Initial State)**: Older posts that exist before the game starts. Defined in `feed_posts.json`.
+2.  **Live Events (Story Progression)**: Posts that happen during the game. Defined inline in your CSV script.
 
-### Format
-It is a simple JSON map where the key is the `moment_id`.
+### A. Backstory (feed_posts.json)
+These posts are loaded when a **New Game** begins. They will appear with timestamps relative to the start (e.g., "Yesterday").
+
+**File**: `assets/scripts/feed_posts.json`
 
 ```json
 {
-    "moment_roof": {
+    "moment_old_1": {
         "authorId": "Green",
-        "content": "The smoke smells like burnt peaches today. 🚬🌇",
-        "images": ["assets/img/city_view.png"],
+        "content": "Can't believe it's already autumn. 🍂",
+        "images": ["assets/img/leaf.png"],
         "timestampOffsetSeconds": 0
     }
 }
 ```
 
-- **Keys**:
-    - `authorId`: Display name of the poster.
-    - `content`: Text content of the post.
-    - `images`: List of asset paths for attached images.
+### B. Live Events (Inline CSV)
+These posts are triggered automatically when the story reaches that node.
 
-### Important: Triggers
-Defining a moment in `feed_posts.json` **does not** show it automatically. You MUST trigger it in the script using the action:
-`unlock_moment('moment_id')`
+**CSV Columns**:
+-   `type`: Set to `moment`.
+-   `text`: The content of the post.
+-   `speakerId`: The author of the post.
+-   `images`: Pipe-separated list of assets (e.g. `assets/img/city.png|assets/img/cat.jpg`).
+-   `timestampOffsetSeconds`: (Optional) Offset from "now".
 
-### Inline vs External
-| Feature | Inline (CSV `type=moment`) | External (JSON + `unlock_moment`) |
-| :--- | :--- | :--- |
-| **Where to write** | Directly in the CSV script row | `feed_posts.json` |
-| **Trigger** | Automatic when node is reached | Manual via `actions` column |
-| **Use Case** | Simple, story-flow driven posts | Complex posts, or posts unlocked by choices/logic |
+**Example CSV Row**:
+| id | type | speakerId | text | models |
+| :--- | :--- | :--- | :--- | :--- |
+| `moment_roof` | `moment` | Green | `Beautiful view!` | `assets/img/view.png` |
+
+*(Note: The `unlock_moment` action is no longer required for inline moments. They post automatically.)*
+
+### Features
+-   **Likes**: Players can tap the heart icon to like a post. This state is saved.
+-   **Timestamps**:
+    -   Today: Shows time `HH:mm`.
+    -   Yesterday: Shows `Yesterday`.
+    -   Older: Shows Date `MM-dd`.
+
 
 

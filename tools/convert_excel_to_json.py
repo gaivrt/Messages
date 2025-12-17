@@ -126,7 +126,7 @@ def convert_csv_to_json(csv_path, json_path):
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("Usage: python convert_excel_to_json.py <input.csv> [output.json]")
-        print("Columns: id, text, speakerId, type, nextNodeId, choices, wait_duration, wait_notification, actions")
+        print("Columns: id, text, speakerId, type, nextNodeId, choices, wait_duration, wait_notification, actions, images, timestamp_offset")
         sys.exit(1)
         
     input_csv = sys.argv[1]
