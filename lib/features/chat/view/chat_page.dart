@@ -114,17 +114,46 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
                       // 1. Messages
                       if (index < messages.length) {
                         final message = messages[index];
+
+                        if (message.type == MessageType.system) {
+                          return _buildSystemMessage(message, context);
+                        }
+
                         final isMe = message.speakerId == 'player';
-                        return _buildMessageBubble(message, isMe, context);
+                        bool showAvatar = true;
+                        if (!isMe && index > 0) {
+                          final prevMessage = messages[index - 1];
+                          // Only group if previous wasn't system and speaker matches
+                          if (prevMessage.type != MessageType.system &&
+                              prevMessage.speakerId == message.speakerId) {
+                            showAvatar = false;
+                          }
+                        }
+                        return _buildMessageBubble(
+                          message,
+                          isMe,
+                          context,
+                          showAvatar: showAvatar,
+                        );
                       }
 
                       // 2. Typing Indicator (at the very bottom of list)
                       if (state.isTyping) {
-                        return const Align(
-                          alignment: Alignment.centerLeft,
-                          child: Padding(
-                            padding: EdgeInsets.only(bottom: 12.0),
-                            child: TypingIndicator(),
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Row(
+                            children: [
+                              const CircleAvatar(
+                                radius: 18,
+                                backgroundColor: Color(0xFFEADDFF),
+                                child: Icon(
+                                  Icons.person,
+                                  color: Color(0xFF21005D),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              const TypingIndicator(),
+                            ],
                           ),
                         );
                       }
@@ -141,17 +170,27 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
           // Pinned Bottom Area
           BlocBuilder<ChatCubit, ChatState>(
             builder: (context, state) {
-              if (state is ChatLoaded && state.currentNode?.choices != null) {
-                return Container(
-                  padding: const EdgeInsets.all(8.0),
-                  color: Theme.of(context).colorScheme.surface,
-                  child: _buildChoices(context, state.currentNode!.choices!),
-                );
-              }
-              return _buildInputArea(context);
+              final hasChoices =
+                  state is ChatLoaded &&
+                  state.currentNode?.choices != null &&
+                  state.currentNode!.choices!.isNotEmpty;
+
+              return Column(
+                children: [
+                  _buildInputArea(context, readOnly: hasChoices),
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 200),
+                    child: hasChoices
+                        ? _buildChoicePanel(
+                            context,
+                            state.currentNode!.choices!,
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              );
             },
           ),
-          _buildInputArea(context),
         ],
       ),
       floatingActionButton: FloatingActionButton(
@@ -168,88 +207,150 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildChoices(BuildContext context, List<ScriptChoice> choices) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: choices.asMap().entries.map((entry) {
-        final idx = entry.key;
-        final choice = entry.value;
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4.0),
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6B4C9A), // Purple accent
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+  Widget _buildChoicePanel(BuildContext context, List<ScriptChoice> choices) {
+    return Container(
+      width: double.infinity,
+      color: const Color(0xFF1C1C1E), // Keyboard-like dark background
+      padding: const EdgeInsets.only(top: 8, left: 8, right: 8, bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: choices.asMap().entries.map((entry) {
+          final idx = entry.key;
+          final choice = entry.value;
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4.0),
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF2C2C2E), // Key-like color
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                elevation: 0,
+              ),
+              onPressed: () {
+                context.read<ChatCubit>().makeChoice(idx);
+              },
+              child: Text(
+                choice.text ?? "Continue",
+                style: const TextStyle(fontSize: 16),
               ),
             ),
-            onPressed: () {
-              context.read<ChatCubit>().makeChoice(idx);
-            },
-            child: Text(choice.text ?? "Continue"),
-          ),
-        );
-      }).toList(),
+          );
+        }).toList(),
+      ),
     );
   }
 
-  Widget _buildMessageBubble(Message msg, bool isMe, BuildContext context) {
+  Widget _buildMessageBubble(
+    Message msg,
+    bool isMe,
+    BuildContext context, {
+    bool showAvatar = true,
+  }) {
     final colorScheme = Theme.of(context).colorScheme;
-    return Align(
-      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 4),
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.75,
-        ),
-        decoration: BoxDecoration(
-          color: isMe ? colorScheme.primary : colorScheme.surfaceVariant,
-          borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(16),
-            topRight: const Radius.circular(16),
-            bottomLeft: isMe
-                ? const Radius.circular(16)
-                : const Radius.circular(4),
-            bottomRight: isMe
-                ? const Radius.circular(4)
-                : const Radius.circular(16),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: isMe
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (!isMe) ...[
+            if (showAvatar)
+              const CircleAvatar(
+                radius: 18,
+                backgroundColor: Color(0xFFEADDFF),
+                child: Icon(Icons.person, color: Color(0xFF21005D)),
+              )
+            else
+              const SizedBox(width: 36), // 18*2 for radius
+            const SizedBox(width: 8),
+          ],
+          Flexible(
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.of(context).size.width * 0.7,
+              ),
+              decoration: BoxDecoration(
+                color: isMe ? colorScheme.primary : colorScheme.surfaceVariant,
+                borderRadius: BorderRadius.only(
+                  topLeft: isMe
+                      ? const Radius.circular(16)
+                      : const Radius.circular(4),
+                  topRight: isMe
+                      ? const Radius.circular(4)
+                      : const Radius.circular(16),
+                  bottomLeft: const Radius.circular(16),
+                  bottomRight: const Radius.circular(16),
+                ),
+              ),
+              child: Text(
+                msg.content,
+                style: TextStyle(
+                  color: isMe
+                      ? colorScheme.onPrimary
+                      : colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
           ),
-        ),
-        child: Text(
-          msg.content,
-          style: TextStyle(
-            color: isMe ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
-          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSystemMessage(Message msg, BuildContext context) {
+    return Container(
+      alignment: Alignment.center,
+      margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+      child: Text(
+        msg.content,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          color: Theme.of(
+            context,
+          ).colorScheme.onSurfaceVariant.withOpacity(0.7),
+          fontSize: 12,
+          fontStyle: FontStyle.italic,
         ),
       ),
     );
   }
 
-  Widget _buildInputArea(BuildContext context) {
+  Widget _buildInputArea(BuildContext context, {bool readOnly = false}) {
+    // If readOnly (choices mode), we want to prevent keyboard
     return Container(
-      padding: const EdgeInsets.all(8.0),
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
       color: Theme.of(context).colorScheme.surface,
       child: Row(
         children: [
           Expanded(
             child: TextField(
               controller: _controller,
-              decoration: const InputDecoration(
-                hintText: 'Type a message...',
-                border: OutlineInputBorder(
+              enabled: !readOnly, // Disable text field when choosing
+              decoration: InputDecoration(
+                hintText: readOnly ? 'Select a choice...' : 'Type a message...',
+                border: const OutlineInputBorder(
                   borderRadius: BorderRadius.all(Radius.circular(24)),
                 ),
-                contentPadding: EdgeInsets.symmetric(horizontal: 16),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                filled: true,
+                fillColor: readOnly
+                    ? Theme.of(
+                        context,
+                      ).colorScheme.surfaceVariant.withOpacity(0.5)
+                    : null,
               ),
               onSubmitted: (_) => _sendMessage(context),
             ),
           ),
           const SizedBox(width: 8),
           IconButton.filled(
-            onPressed: () => _sendMessage(context),
+            onPressed: readOnly ? null : () => _sendMessage(context),
             icon: const Icon(Icons.send),
           ),
         ],

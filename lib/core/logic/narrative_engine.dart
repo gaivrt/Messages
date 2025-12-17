@@ -113,7 +113,7 @@ class NarrativeEngine {
         ..content = node.text!
         ..speakerId = node.speakerId ?? 'system'
         ..timestamp = DateTime.now()
-        ..type = MessageType.text;
+        ..type = node.type == 'system' ? MessageType.system : MessageType.text;
 
       // Typing Simulation (Slice 6)
       if (node.speakerId != 'player' &&

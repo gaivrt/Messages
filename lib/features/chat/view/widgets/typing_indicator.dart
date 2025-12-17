@@ -35,15 +35,13 @@ class _TypingIndicatorState extends State<TypingIndicator>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E2C).withOpacity(0.9), // Solid-ish dark
+        color: Theme.of(context).colorScheme.surfaceVariant,
         borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(16),
+          topLeft: Radius.circular(4),
           topRight: Radius.circular(16),
           bottomRight: Radius.circular(16),
-          bottomLeft: Radius.circular(4),
+          bottomLeft: Radius.circular(16),
         ),
-        border: Border.all(color: Colors.white.withOpacity(0.1)),
-        // REMOVED: Expensive animated BoxShadow
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -61,7 +59,9 @@ class _TypingIndicatorState extends State<TypingIndicator>
                   width: 8,
                   height: 8,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.9),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurfaceVariant.withOpacity(0.6),
                     shape: BoxShape.circle,
                   ),
                 ),
