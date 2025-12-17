@@ -115,6 +115,21 @@ class NarrativeEngine {
         ..timestamp = DateTime.now()
         ..type = MessageType.text;
 
+      // Typing Simulation (Slice 6)
+      if (node.speakerId != 'player' &&
+          node.text != null &&
+          currentState != null) {
+        currentState!.isTyping = true;
+        await _repository.saveGameState(currentState!);
+
+        // Calculate delay: 50ms per char, min 1s, max 4s
+        final durationMs = (node.text!.length * 50).clamp(1000, 4000);
+        await Future.delayed(Duration(milliseconds: durationMs));
+
+        currentState!.isTyping = false;
+        await _repository.saveGameState(currentState!);
+      }
+
       await _repository.saveMessage(msg);
 
       // Play SFX

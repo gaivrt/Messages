@@ -27,23 +27,28 @@ const GameStateSchema = CollectionSchema(
       name: r'inventoryIds',
       type: IsarType.stringList,
     ),
-    r'lastActiveTime': PropertySchema(
+    r'isTyping': PropertySchema(
       id: 2,
+      name: r'isTyping',
+      type: IsarType.bool,
+    ),
+    r'lastActiveTime': PropertySchema(
+      id: 3,
       name: r'lastActiveTime',
       type: IsarType.dateTime,
     ),
     r'unlockedMomentIds': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'unlockedMomentIds',
       type: IsarType.stringList,
     ),
     r'variablesJson': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'variablesJson',
       type: IsarType.string,
     ),
     r'waitResumeTime': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'waitResumeTime',
       type: IsarType.dateTime,
     )
@@ -95,10 +100,11 @@ void _gameStateSerialize(
 ) {
   writer.writeString(offsets[0], object.currentScriptNodeId);
   writer.writeStringList(offsets[1], object.inventoryIds);
-  writer.writeDateTime(offsets[2], object.lastActiveTime);
-  writer.writeStringList(offsets[3], object.unlockedMomentIds);
-  writer.writeString(offsets[4], object.variablesJson);
-  writer.writeDateTime(offsets[5], object.waitResumeTime);
+  writer.writeBool(offsets[2], object.isTyping);
+  writer.writeDateTime(offsets[3], object.lastActiveTime);
+  writer.writeStringList(offsets[4], object.unlockedMomentIds);
+  writer.writeString(offsets[5], object.variablesJson);
+  writer.writeDateTime(offsets[6], object.waitResumeTime);
 }
 
 GameState _gameStateDeserialize(
@@ -111,10 +117,11 @@ GameState _gameStateDeserialize(
   object.currentScriptNodeId = reader.readString(offsets[0]);
   object.id = id;
   object.inventoryIds = reader.readStringList(offsets[1]) ?? [];
-  object.lastActiveTime = reader.readDateTime(offsets[2]);
-  object.unlockedMomentIds = reader.readStringList(offsets[3]) ?? [];
-  object.variablesJson = reader.readString(offsets[4]);
-  object.waitResumeTime = reader.readDateTimeOrNull(offsets[5]);
+  object.isTyping = reader.readBool(offsets[2]);
+  object.lastActiveTime = reader.readDateTime(offsets[3]);
+  object.unlockedMomentIds = reader.readStringList(offsets[4]) ?? [];
+  object.variablesJson = reader.readString(offsets[5]);
+  object.waitResumeTime = reader.readDateTimeOrNull(offsets[6]);
   return object;
 }
 
@@ -130,12 +137,14 @@ P _gameStateDeserializeProp<P>(
     case 1:
       return (reader.readStringList(offset) ?? []) as P;
     case 2:
-      return (reader.readDateTime(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 3:
-      return (reader.readStringList(offset) ?? []) as P;
+      return (reader.readDateTime(offset)) as P;
     case 4:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringList(offset) ?? []) as P;
     case 5:
+      return (reader.readString(offset)) as P;
+    case 6:
       return (reader.readDateTimeOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -644,6 +653,16 @@ extension GameStateQueryFilter
         upper,
         includeUpper,
       );
+    });
+  }
+
+  QueryBuilder<GameState, GameState, QAfterFilterCondition> isTypingEqualTo(
+      bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'isTyping',
+        value: value,
+      ));
     });
   }
 
@@ -1161,6 +1180,18 @@ extension GameStateQuerySortBy on QueryBuilder<GameState, GameState, QSortBy> {
     });
   }
 
+  QueryBuilder<GameState, GameState, QAfterSortBy> sortByIsTyping() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isTyping', Sort.asc);
+    });
+  }
+
+  QueryBuilder<GameState, GameState, QAfterSortBy> sortByIsTypingDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isTyping', Sort.desc);
+    });
+  }
+
   QueryBuilder<GameState, GameState, QAfterSortBy> sortByLastActiveTime() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastActiveTime', Sort.asc);
@@ -1225,6 +1256,18 @@ extension GameStateQuerySortThenBy
     });
   }
 
+  QueryBuilder<GameState, GameState, QAfterSortBy> thenByIsTyping() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isTyping', Sort.asc);
+    });
+  }
+
+  QueryBuilder<GameState, GameState, QAfterSortBy> thenByIsTypingDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isTyping', Sort.desc);
+    });
+  }
+
   QueryBuilder<GameState, GameState, QAfterSortBy> thenByLastActiveTime() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastActiveTime', Sort.asc);
@@ -1278,6 +1321,12 @@ extension GameStateQueryWhereDistinct
     });
   }
 
+  QueryBuilder<GameState, GameState, QDistinct> distinctByIsTyping() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'isTyping');
+    });
+  }
+
   QueryBuilder<GameState, GameState, QDistinct> distinctByLastActiveTime() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'lastActiveTime');
@@ -1324,6 +1373,12 @@ extension GameStateQueryProperty
       inventoryIdsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'inventoryIds');
+    });
+  }
+
+  QueryBuilder<GameState, bool, QQueryOperations> isTypingProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isTyping');
     });
   }
 

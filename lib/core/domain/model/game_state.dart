@@ -23,4 +23,7 @@ class GameState {
 
   // Slice 4: Time & Immersion
   DateTime? waitResumeTime;
+
+  // Slice 6: Visual Polish
+  bool isTyping = false;
 }

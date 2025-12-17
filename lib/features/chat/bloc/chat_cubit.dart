@@ -116,7 +116,13 @@ class ChatCubit extends Cubit<ChatState> {
       }
     }
 
-    emit(ChatLoaded(_currentMessages, currentNode: _currentNode));
+    emit(
+      ChatLoaded(
+        _currentMessages,
+        currentNode: _currentNode,
+        isTyping: gameState?.isTyping ?? false,
+      ),
+    );
   }
 
   Future<void> sendMessage(String text) async {

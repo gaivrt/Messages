@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../feed/view/feed_page.dart';
 import '../../../../core/di/service_locator.dart';
-import '../../../../core/services/notification_service.dart';
 import '../../../../core/services/audio_service.dart';
+import '../../../../core/services/notification_service.dart';
 import '../bloc/chat_cubit.dart';
+import 'widgets/typing_indicator.dart';
 import '../bloc/chat_state.dart';
 import '../../../../core/domain/model/message.dart';
 import '../../../../core/domain/model/script_node.dart';
@@ -100,40 +101,34 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
                   return const Center(child: CircularProgressIndicator());
                 } else if (state is ChatLoaded) {
                   final messages = state.messages;
-                  final currentNode = state.currentNode;
-
-                  if (messages.isEmpty &&
-                      (currentNode == null || currentNode.choices == null)) {
-                    return const Center(child: Text('No messages yet.'));
-                  }
 
                   return ListView.builder(
                     controller: _scrollController,
-                    reverse: true, // Display latest messages at the bottom
+                    reverse: false, // Top-to-bottom
                     padding: const EdgeInsets.symmetric(
                       vertical: 10,
                       horizontal: 16,
                     ),
-                    itemCount:
-                        messages.length +
-                        (currentNode?.choices != null ? 1 : 0),
+                    itemCount: messages.length + (state.isTyping ? 1 : 0),
                     itemBuilder: (context, index) {
-                      // If choices exist, display them at the bottom (index 0 in reversed list)
-                      if (currentNode?.choices != null && index == 0) {
-                        return _buildChoices(context, currentNode!.choices!);
+                      // 1. Messages
+                      if (index < messages.length) {
+                        final message = messages[index];
+                        final isMe = message.speakerId == 'player';
+                        return _buildMessageBubble(message, isMe, context);
                       }
 
-                      // Adjust index for messages if choices are present
-                      final msgIndex = (currentNode?.choices != null
-                          ? index - 1
-                          : index);
-                      final message =
-                          messages[messages.length -
-                              1 -
-                              msgIndex]; // Access messages in reverse order
-
-                      final isMe = message.speakerId == 'player';
-                      return _buildMessageBubble(message, isMe, context);
+                      // 2. Typing Indicator (at the very bottom of list)
+                      if (state.isTyping) {
+                        return const Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: EdgeInsets.only(bottom: 12.0),
+                            child: TypingIndicator(),
+                          ),
+                        );
+                      }
+                      return const SizedBox.shrink();
                     },
                   );
                 } else if (state is ChatError) {
@@ -142,6 +137,19 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
                 return const SizedBox.shrink();
               },
             ),
+          ),
+          // Pinned Bottom Area
+          BlocBuilder<ChatCubit, ChatState>(
+            builder: (context, state) {
+              if (state is ChatLoaded && state.currentNode?.choices != null) {
+                return Container(
+                  padding: const EdgeInsets.all(8.0),
+                  color: Theme.of(context).colorScheme.surface,
+                  child: _buildChoices(context, state.currentNode!.choices!),
+                );
+              }
+              return _buildInputArea(context);
+            },
           ),
           _buildInputArea(context),
         ],

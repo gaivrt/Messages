@@ -16,11 +16,12 @@ class ChatLoading extends ChatState {}
 class ChatLoaded extends ChatState {
   final List<Message> messages;
   final ScriptNode? currentNode; // To show choices
+  final bool isTyping;
 
-  const ChatLoaded(this.messages, {this.currentNode});
+  const ChatLoaded(this.messages, {this.currentNode, this.isTyping = false});
 
   @override
-  List<Object?> get props => [messages, currentNode];
+  List<Object?> get props => [messages, currentNode, isTyping];
 }
 
 class ChatError extends ChatState {
