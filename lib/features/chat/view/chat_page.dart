@@ -74,19 +74,7 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Echo'),
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.camera_alt),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const FeedPage()),
-            ),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Echo'), elevation: 0),
       body: Column(
         children: [
           Expanded(
@@ -143,12 +131,19 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
                           padding: const EdgeInsets.symmetric(vertical: 4),
                           child: Row(
                             children: [
-                              const CircleAvatar(
-                                radius: 18,
-                                backgroundColor: Color(0xFFEADDFF),
-                                child: Icon(
-                                  Icons.person,
-                                  color: Color(0xFF21005D),
+                              GestureDetector(
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const FeedPage(),
+                                  ),
+                                ),
+                                child: const CircleAvatar(
+                                  radius: 18,
+                                  backgroundColor: Colors.transparent,
+                                  backgroundImage: AssetImage(
+                                    'assets/img/avatar.png',
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -260,10 +255,16 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
         children: [
           if (!isMe) ...[
             if (showAvatar)
-              const CircleAvatar(
-                radius: 18,
-                backgroundColor: Color(0xFFEADDFF),
-                child: Icon(Icons.person, color: Color(0xFF21005D)),
+              GestureDetector(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const FeedPage()),
+                ),
+                child: const CircleAvatar(
+                  radius: 18,
+                  backgroundColor: Colors.transparent,
+                  backgroundImage: AssetImage('assets/img/avatar.png'),
+                ),
               )
             else
               const SizedBox(width: 36), // 18*2 for radius
