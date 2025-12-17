@@ -74,7 +74,24 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Echo'), elevation: 0),
+      appBar: AppBar(
+        title: BlocBuilder<ChatCubit, ChatState>(
+          builder: (context, state) {
+            String title = 'Echo';
+            if (state is ChatLoaded) {
+              for (final msg in state.messages) {
+                if (msg.speakerId != 'player' &&
+                    msg.type != MessageType.system) {
+                  title = msg.speakerId;
+                  break;
+                }
+              }
+            }
+            return Text(title);
+          },
+        ),
+        elevation: 0,
+      ),
       body: Column(
         children: [
           Expanded(
